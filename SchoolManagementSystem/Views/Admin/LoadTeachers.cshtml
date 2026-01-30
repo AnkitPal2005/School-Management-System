@@ -1,0 +1,131 @@
+﻿@model List<Teacher>
+@* @{
+    Layout = null;
+} *@
+
+<button class="btn btn-primary" onclick="openAddTeacherModal()">
+    Add Teacher
+</button>
+
+<div class="modal fade" id="addTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add Teacher</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" id="addModalBody">
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Teacher</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" id="editModalBody">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<h3>Teacher List</h3>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var t in Model)
+    {
+        <tr>
+            <td>@t.Id</td>
+            <td>@t.FullName</td>
+            <td>@t.Phone</td>
+            <td>
+                <button class="btn btn-warning btn-sm"
+                        onclick="openEditTeacherModal(@t.Id)">
+                    Edit
+                </button>
+
+                <a href="/Admin/DeleteTeacher?id=@t.Id"
+                   onclick="return confirm('Are you sure?')">
+                    Delete
+                </a>
+
+            </td
+    
+    
+        </tr>
+    }
+
+</table>
+<script>
+
+    function openAddTeacherModal() {
+
+        $("#addModalBody").load("/Admin/AddTeacher", function() {
+
+            // var modal = new bootstrap.Modal(document.getElementById('teacherModal'));
+            // modal.show();
+            $("#addTeacherModal").modal('show');
+
+        });
+    }
+
+
+    $(document).on("submit", "#addTeacherForm", function(e) {
+
+        e.preventDefault();
+
+        $.post("/Admin/AddTeacher", $(this).serialize(), function(res) {
+
+            alert(res);
+
+            $("#addTeacherModal").modal('hide');
+
+            location.reload(); // temporary (pure SPA later)
+
+        });
+
+    });
+    function openEditTeacherModal(id)
+    {
+
+        $("#editModalBody").load("/Admin/EditTeacher?id=" + id, function() {
+
+            @* var modal = new bootstrap.Modal(document.getElementById('teacherModal'));
+            modal.show(); *@
+            $("#editTeacherModal").modal('show');
+
+        });
+    }
+
+    $(document).on("submit", "#editTeacherForm", function(e) {
+
+        e.preventDefault();
+
+        $.post("/Admin/EditTeacher", $(this).serialize(), function() {
+
+            alert("Teacher Updated");
+
+            $("#editTeacherModal").modal('hide');
+
+            location.reload();
+
+        });
+
+    });
+    </script>
